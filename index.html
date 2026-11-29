@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F4" id="tc">
+<title>Buku Pribadi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F5F4;--card:#fff;--ink:#1C1C1E;--on:#fff;--mute:#6B6B6F;--line:rgba(28,28,30,.14);--acc:#1F6F6B;--err:#B3261E}
+.dark{--bg:#151517;--card:#1F1F22;--ink:#F2F2F3;--on:#151517;--mute:#A0A0A6;--line:rgba(242,242,243,.16);--acc:#5CC2BC;--err:#FF8A80}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'DM Sans',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.serif{font-family:'Fraunces',serif}
+h1{margin:0;font:600 44px/1 'Fraunces',serif}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--acc)}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.btn{background:var(--ink);color:var(--on);border:0;border-radius:999px;height:48px;padding:0 22px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{height:40px;padding:0 16px}
+.field{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px}
+textarea.field{height:auto;min-height:110px;padding:12px 14px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#auth form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#err{margin:0;color:var(--err);font-size:14px;min-height:20px}
+main{max-width:640px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 120px}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex}
+nav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0}
+nav button i{width:22px;height:3px}
+nav button.on{color:var(--ink)}
+nav button.on i{background:var(--acc)}
+.view{display:flex;flex-direction:column;gap:18px}
+.date{display:flex;align-items:flex-end;gap:14px}
+.date b{font:600 96px/.85 'Fraunces',serif}
+.date div{display:flex;flex-direction:column;padding-bottom:4px}
+.ruler,.ruler i{height:14px;background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 7px)}
+.ruler i{display:block;background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 7px)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center}
+.row .field{flex:1}
+.row .btn{flex:1}
+.between{justify-content:space-between}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;height:40px;padding:0 18px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+li:first-child{border-top:0}
+li .box{width:24px;height:24px;flex:none;border:1.5px solid var(--ink);border-radius:6px;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:var(--on)}
+li.done .box{background:var(--ink)}
+li .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+li .info span{overflow-wrap:anywhere;white-space:pre-wrap}
+li .info small{color:var(--mute)}
+li.done .info span{text-decoration:line-through;color:var(--mute)}
+.del{background:none;border:0;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;flex:none}
+.tapbtn{background:none;border:0;width:100%;text-align:left;cursor:pointer;display:flex;flex-direction:column;min-height:44px;justify-content:center;padding:0}
+.tapbtn b{font-weight:600}
+.tapbtn small{color:var(--mute)}
+.tw{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.tw:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.tw .b{flex:1;min-width:0}
+.tw p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal span{font-size:12px;color:var(--mute);padding:4px 0}
+.cal button{aspect-ratio:1;min-height:40px;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;font-weight:500;padding:0}
+.cal button.p{background:var(--ink);color:var(--on)}
+.cal button.pred{border:2px dashed var(--acc)}
+.cal button.today{border-color:var(--ink)}
+.big{font:600 56px/1 'Fraunces',serif}
+.ttl{width:100%;border:0;border-bottom:2px solid var(--ink);background:none;border-radius:0;padding:8px 0;font:600 30px/1.2 'Fraunces',serif;color:var(--ink)}
+.ttl:focus{outline:none;border-color:var(--acc)}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tl .cmp{display:flex;gap:12px;padding:16px 16px 4px}
+.tl .cmp textarea{flex:1;border:0;background:none;resize:none;min-height:88px;font-size:18px;line-height:1.4;padding:8px 0;outline:none}
+.tl .cmp textarea::placeholder{color:var(--mute)}
+.tl .bar{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.tl .tw{padding:14px 16px;border-top:0;border-bottom:1px solid var(--line)}
+.tl .tw:last-child{border-bottom:0}
+.tl .tw p{font-size:16px;line-height:1.5}
+.tw .del{height:28px;width:32px;font-size:20px;margin:-4px -6px 0 0}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl td{padding:6px;border-bottom:1px dashed var(--line);vertical-align:middle}
+.tbl .n{text-align:right;white-space:nowrap}
+.tbl th.n{text-align:right}
+.in{color:var(--acc)}
+.out{color:var(--err)}
+@media(min-width:900px){
+ nav{top:0;right:auto;bottom:0;width:200px;height:auto;flex-direction:column;justify-content:flex-start;padding:48px 16px;border-top:0;border-right:1px solid var(--line)}
+ nav button{flex:none;flex-direction:row;justify-content:flex-start;height:44px;padding:0 12px;font-size:15px}
+ nav button i{width:3px;height:18px}
+ main{margin-left:200px;margin-right:auto;max-width:720px;padding-bottom:64px}
+}
+</style>
+</head>
+<body>
+<section id="auth" class="hide">
+ <form id="loginForm">
+  <h1>Buku Pribadi</h1>
+  <input class="field" id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input class="field" id="pass" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+  <p id="err" role="alert"></p>
+  <button class="btn" type="submit">Masuk</button>
+ </form>
+</section>
+<div id="app" class="hide">
+ <main id="main"></main>
+ <nav id="nav">
+  <button data-v="beranda"><i></i>Beranda</button>
+  <button data-v="hari"><i></i>Hari Ini</button>
+  <button data-v="catatan"><i></i>Catatan</button>
+  <button data-v="uang"><i></i>Uang</button>
+  <button data-v="sehat"><i></i>Sehat</button>
+  <button data-v="profil"><i></i>Profil</button>
+ </nav>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc, getDocs, doc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDr5xvLTnlr10tyTzFOBmZy8etHrh7z2KI",
+  authDomain: "buku-pribadi-f8c50.firebaseapp.com",
+  projectId: "buku-pribadi-f8c50",
+  storageBucket: "buku-pribadi-f8c50.firebasestorage.app",
+  messagingSenderId: "936959050292",
+  appId: "1:936959050292:web:0dbd3feac1128dbf450061"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = s => document.querySelector(s);
+const h = (t, p = {}, ...c) => { const e = document.createElement(t); for (const k in p) { const v = p[k]; if (k === "style") e.style.cssText = v; else if (k.includes("-") || k === "for") e.setAttribute(k, v); else e[k] = v; } e.append(...c); return e; };
+const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const now = new Date(), todayKey = key(now);
+const D = k => new Date(k + "T00:00:00");
+const gap = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const dstr = (k, o = { day: "numeric", month: "long", year: "numeric" }) => k ? D(k).toLocaleDateString("id-ID", o) : "";
+const money = n => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n || 0);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const ruler = p => h("div", { className: "ruler" }, h("i", { style: "width:" + Math.max(0, Math.min(100, p)) + "%" }));
+const ts = d => d.createdAt?.seconds ?? 9e15;
+const rel = sec => { if (!sec) return "baru saja"; const x = Math.floor(Date.now() / 1000 - sec); if (x < 60) return "baru saja"; if (x < 3600) return Math.floor(x / 60) + " mnt"; if (x < 86400) return Math.floor(x / 3600) + " jam"; return new Date(sec * 1000).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }); };
+
+/* Tema */
+function applyTheme() {
+  const t = localStorage.getItem("tema") || "auto";
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+  $("#tc").content = dark ? "#151517" : "#F5F5F4";
+}
+applyTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+/* State */
+let uid = null, cur = "beranda", noteOpen = null, editGoal = null, unlocked = false, unsubs = [];
+let profile = { name: "", target: 0, water: 8, sleep: 8, pin: "" };
+const seg = { catatan: "notes", uang: "tabungan", sehat: "minum" };
+const cal = { y: now.getFullYear(), m: now.getMonth() };
+const COLS = ["tasks", "notes", "diary", "tabungan", "wishlist", "belanja", "mensDays", "water", "sleep"];
+const data = Object.fromEntries(COLS.map(k => [k, []]));
+const col = k => collection(db, "users", uid, k);
+const locked = () => !!profile.pin && !unlocked;
+const total = () => data.tabungan.reduce((a, d) => a + (d.type === "tarik" ? -d.amount : d.amount), 0);
+const waterToday = () => (data.water.find(x => x.id === todayKey) || {}).glasses || 0;
+const setWater = n => setDoc(doc(col("water"), todayKey), { date: todayKey, glasses: Math.max(0, n) });
+const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+
+const segBar = (g, items) => h("div", { className: "seg" }, ...items.map(([k, l]) => h("button", { className: seg[g] === k ? "on" : "", textContent: l, onclick: () => { seg[g] = k; noteOpen = null; draw(true); } })));
+const card = (label, right, ...kids) => h("div", { className: "card stack" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: label }), h("span", { className: "mute", style: "font-size:12px", textContent: right || "" })), ...kids);
+const addForm = (fields, btn, onAdd) => {
+  const els = fields.map(f => { const e = h("input", { className: "field", type: f.type || "text", placeholder: f.ph, required: !f.opt, maxLength: 200 }); if (f.type === "number") e.step = "any"; return e; });
+  const f = h("form", { className: "stack" }, ...els, h("button", { className: "btn", type: "submit", textContent: btn }));
+  f.onsubmit = e => { e.preventDefault(); const v = els.map(x => x.value.trim()); document.activeElement.blur(); onAdd(v); };
+  return f;
+};
+const delBtn = (k, d, ask) => h("button", { className: "del", "aria-label": "Hapus", textContent: "×", onclick: () => { if (!ask || confirm("Hapus ini?")) deleteDoc(doc(col(k), d.id)); } });
+const checkBtn = (k, d) => h("button", { className: "box", "aria-label": d.done ? "Tandai belum" : "Tandai sudah", innerHTML: d.done ? check : "", onclick: () => updateDoc(doc(col(k), d.id), { done: !d.done }) });
+
+/* Beranda */
+function vHome() {
+  const t = data.tasks, done = t.filter(x => x.done).length;
+  const g = profile.water || 8, w = waterToday();
+  const hi = profile.name ? "Halo, " + profile.name + ". " : "";
+  const sv = total();
+  return h("div", { className: "view" },
+    h("div", { className: "date" }, h("b", { textContent: now.getDate() }), h("div", {}, h("span", { className: "label", textContent: dstr(todayKey, { weekday: "long" }) }), h("span", { className: "serif", style: "font-size:22px", textContent: dstr(todayKey, { month: "long", year: "numeric" }) }))),
+    h("p", { className: "mute", style: "margin:0", textContent: hi + (t.length ? (done === t.length ? "Semua tugas hari ini sudah selesai." : "Ada " + (t.length - done) + " tugas yang belum selesai.") : "Belum ada tugas untuk hari ini.") }),
+    card("Tugas hari ini", t.length ? done + " dari " + t.length : "", ruler(t.length ? done / t.length * 100 : 0), h("button", { className: "btn sm", textContent: "Buka Hari Ini", style: "align-self:flex-start", onclick: () => go("hari") })),
+    card("Minum", w + " dari " + g + " gelas", ruler(w / g * 100), h("div", { className: "row" }, h("button", { className: "btn ghost sm", textContent: "−", "aria-label": "Kurangi satu gelas", onclick: () => setWater(w - 1) }), h("button", { className: "btn sm", textContent: "+ Satu gelas", onclick: () => setWater(w + 1) }))),
+    card("Saldo tabungan", "", h("p", { className: "big", style: "font-size:32px", textContent: money(sv) })));
+}
+
+/* Hari Ini */
+function vToday() {
+  return h("div", { className: "view" },
+    h("div", {}, h("span", { className: "label", textContent: dstr(todayKey, { weekday: "long", day: "numeric", month: "long" }) }), h("h1", { style: "margin-top:4px", textContent: "Hari Ini" })),
+    (() => { const i = h("input", { className: "field", placeholder: "Tulis tugas baru", maxLength: 200, required: true, "aria-label": "Tugas baru" }); const f = h("form", { className: "row" }, i, h("button", { className: "btn", type: "submit", textContent: "Tambah", style: "flex:none" })); f.onsubmit = e => { e.preventDefault(); const text = i.value.trim(); if (!text) return; i.blur(); addDoc(col("tasks"), { text, done: false, date: todayKey, createdAt: serverTimestamp() }); }; return f; })(),
+    h("div", { className: "card" }, data.tasks.length ? h("ul", {}, ...data.tasks.map(t => h("li", { className: t.done ? "done" : "" }, checkBtn("tasks", t), h("div", { className: "info" }, h("span", { textContent: t.text })), delBtn("tasks", t)))) : h("p", { className: "mute", style: "margin:0", textContent: "Belum ada tugas hari ini. Tulis yang pertama di atas." })));
+}
+
+/* Catatan */
+function vCatatan() {
+  return h("div", { className: "view" }, h("h1", { textContent: "Catatan" }), segBar("catatan", [["notes", "Catatan"], ["diary", "Diary"]]), seg.catatan === "notes" ? pNotes() : pDiary());
+}
+function pNotes() {
+  if (noteOpen) {
+    const d = noteOpen === "new" ? {} : data.notes.find(x => x.id === noteOpen) || {};
+    const t = h("input", { className: "ttl", placeholder: "Judul catatan", maxLength: 100, value: d.title || "", "aria-label": "Judul" });
+    const b = h("textarea", { className: "field", placeholder: "Tulis isi catatan di sini", value: d.text || "", style: "min-height:280px;line-height:1.6", "aria-label": "Isi catatan" });
+    const back = () => { noteOpen = null; draw(true); };
+    return h("div", { className: "stack" }, h("span", { className: "label", textContent: "Judul" }), t, h("span", { className: "label", textContent: "Isi catatan" }), b, h("div", { className: "row" },
+      h("button", { className: "btn", textContent: "Simpan", onclick: async () => { const o = { title: t.value.trim() || "Tanpa judul", text: b.value }; document.activeElement.blur(); if (noteOpen === "new") await addDoc(col("notes"), { ...o, date: todayKey, createdAt: serverTimestamp() }); else await updateDoc(doc(col("notes"), noteOpen), o); back(); } }),
+      h("button", { className: "btn ghost", textContent: "Kembali", onclick: back }),
+      d.id ? h("button", { className: "btn ghost", textContent: "Hapus", onclick: async () => { if (confirm("Hapus catatan ini?")) { await deleteDoc(doc(col("notes"), d.id)); back(); } } }) : h("span")));
+  }
+  const rows = [...data.notes].sort((a, b) => ts(b) - ts(a));
+  return h("div", { className: "stack" }, h("button", { className: "btn", textContent: "+ Catatan baru", onclick: () => { noteOpen = "new"; draw(true); } }),
+    h("div", { className: "card" }, rows.length ? h("ul", {}, ...rows.map(d => h("li", {}, h("button", { className: "tapbtn", onclick: () => { noteOpen = d.id; draw(true); } }, h("b", { textContent: d.title }), h("small", { textContent: dstr(d.date) }))))) : h("p", { className: "mute", style: "margin:0", textContent: "Belum ada catatan. Ketuk tombol di atas untuk menulis." })));
+}
+function pDiary() {
+  if (locked()) return lockCard();
+  const nm = profile.name || "Aku", hd = "@" + (nm.toLowerCase().replace(/[^a-z0-9]/g, "") || "aku");
+  const ta = h("textarea", { placeholder: "Apa yang kamu rasakan hari ini?", maxLength: 280, "aria-label": "Tulis diary" });
+  const cnt = h("span", { className: "mute", textContent: "280" });
+  ta.oninput = () => { cnt.textContent = 280 - ta.value.length; };
+  const feed = [...data.diary].sort((a, b) => ts(b) - ts(a));
+  const av = () => h("div", { className: "av", textContent: nm[0].toUpperCase() });
+  return h("div", { className: "tl" },
+    h("div", { className: "cmp" }, av(), ta),
+    h("div", { className: "bar" }, cnt, h("button", { className: "btn sm", textContent: "Posting", onclick: () => { const v = ta.value.trim(); if (!v) return; ta.blur(); addDoc(col("diary"), { text: v, date: todayKey, createdAt: serverTimestamp() }); } })),
+    ...(feed.length ? feed.map(d => h("div", { className: "tw" }, av(), h("div", { className: "b" },
+      h("div", { className: "row between" }, h("span", {}, h("b", { textContent: nm }), h("span", { className: "mute", textContent: " " + hd + " · " + rel(d.createdAt?.seconds) })), delBtn("diary", d, true)),
+      h("p", { textContent: d.text })))) : [h("p", { className: "mute", style: "margin:0;padding:16px", textContent: "Belum ada postingan. Tulis yang pertama di atas." })]));
+}
+function lockCard() {
+  const i = h("input", { className: "field", type: "password", inputMode: "numeric", placeholder: "Masukkan PIN", maxLength: 6, autocomplete: "off" });
+  const m = h("p", { className: "mute", style: "margin:0;min-height:20px" });
+  const open = async () => { if (await sha(uid + i.value) === profile.pin) { unlocked = true; draw(true); } else { m.textContent = "PIN salah."; i.value = ""; } };
+  i.onkeydown = e => { if (e.key === "Enter") open(); };
+  return h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Bagian ini terkunci" }), i, m, h("button", { className: "btn", textContent: "Buka", onclick: open }));
+}
+
+/* Uang */
+function vUang() {
+  const k = seg.uang;
+  return h("div", { className: "view" }, h("h1", { textContent: "Keuangan" }), segBar("uang", [["tabungan", "Tabungan"], ["wishlist", "Wishlist"], ["belanja", "Belanja"]]),
+    h("p", { className: "mute", style: "margin:0", textContent: { tabungan: "Buku catatan tabunganmu: tulis uang yang masuk dan yang dipakai.", wishlist: "Barang yang kamu inginkan.", belanja: "Daftar yang perlu dibeli." }[k] }),
+    k === "tabungan" ? pSav() : k === "wishlist" ? pWish() : pShop());
+}
+function pSav() {
+  const nf = n => n.toLocaleString("id-ID"), sv = total();
+  const dt = h("input", { className: "field", type: "date", value: todayKey, "aria-label": "Tanggal" });
+  const amt = h("input", { className: "field", type: "number", step: "any", min: "0", placeholder: "Jumlah (Rp)", inputMode: "decimal", "aria-label": "Jumlah" });
+  const note = h("input", { className: "field", placeholder: "Keterangan, misalnya: gaji atau beli buku", maxLength: 100, "aria-label": "Keterangan" });
+  const rec = type => { const a = Number(amt.value); if (!(a > 0) || !dt.value) { amt.focus(); return; } document.activeElement.blur(); addDoc(col("tabungan"), { type, amount: a, note: note.value.trim(), date: dt.value, createdAt: serverTimestamp() }); };
+  const rows = [...data.tabungan].sort((a, b) => (a.date || "").localeCompare(b.date || "") || ts(a) - ts(b));
+  let run = 0, tin = 0, tout = 0;
+  const trs = rows.map(d => { const out = d.type === "tarik"; if (out) { run -= d.amount; tout += d.amount; } else { run += d.amount; tin += d.amount; }
+    return h("tr", {}, h("td", { textContent: dstr(d.date, { day: "numeric", month: "short" }) }), h("td", { textContent: d.note || "" }), h("td", { className: "n in", textContent: out ? "" : nf(d.amount) }), h("td", { className: "n out", textContent: out ? nf(d.amount) : "" }), h("td", { className: "n", textContent: nf(run) }), h("td", {}, delBtn("tabungan", d, true))); });
+  return h("div", { className: "view" },
+    card("Saldo tabungan", "", h("p", { className: "big", style: "margin:0;font-size:36px", textContent: money(sv) }), h("span", { className: "mute", textContent: "Total masuk " + money(tin) + ", terpakai " + money(tout) })),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Tulis ke buku" }), dt, amt, note,
+      h("div", { className: "row" }, h("button", { className: "btn", textContent: "Nabung", onclick: () => rec("setor") }), h("button", { className: "btn ghost", textContent: "Dipakai", onclick: () => rec("tarik") }))),
+    h("div", { className: "card" }, rows.length
+      ? h("div", { className: "tbl-wrap" }, h("table", { className: "tbl" }, h("thead", {}, h("tr", {}, h("th", { textContent: "Tanggal" }), h("th", { textContent: "Keterangan" }), h("th", { className: "n", textContent: "Masuk" }), h("th", { className: "n", textContent: "Keluar" }), h("th", { className: "n", textContent: "Saldo" }), h("th", {}))), h("tbody", {}, ...trs)))
+      : h("p", { className: "mute", style: "margin:0", textContent: "Bukunya masih kosong. Tulis tabungan pertamamu di atas." }), rows.length ? h("p", { className: "mute", style: "margin:10px 0 0;font-size:12px", textContent: "Semua angka dalam rupiah." }) : h("span")));
+}
+function pWish() {
+  const rows = [...data.wishlist].sort((a, b) => (a.done - b.done) || (ts(b) - ts(a)));
+  const left = data.wishlist.filter(d => !d.done).reduce((a, d) => a + (d.price || 0), 0), sv = total();
+  return h("div", { className: "view" },
+    addForm([{ ph: "Nama barang" }, { ph: "Harga (Rp), opsional", type: "number", opt: 1 }], "Tambah ke wishlist", v => addDoc(col("wishlist"), { text: v[0], price: Number(v[1]) || 0, done: false, createdAt: serverTimestamp() })),
+    h("div", { className: "card" }, left ? h("p", { className: "mute", style: "margin:0 0 8px", textContent: "Total yang belum terbeli: " + money(left) }) : h("span"),
+      rows.length ? h("ul", {}, ...rows.map(d => h("li", { className: d.done ? "done" : "" }, checkBtn("wishlist", d), h("div", { className: "info" }, h("span", { textContent: d.text }), d.price ? h("small", { textContent: money(d.price) + (!d.done && sv >= d.price ? ", tabunganmu sudah cukup" : "") }) : h("span")), delBtn("wishlist", d)))) : h("p", { className: "mute", style: "margin:0", textContent: "Wishlist masih kosong." })));
+}
+function pShop() {
+  const rows = [...data.belanja].sort((a, b) => (a.done - b.done) || (ts(b) - ts(a)));
+  return h("div", { className: "view" },
+    addForm([{ ph: "Yang perlu dibeli" }], "Tambah", v => addDoc(col("belanja"), { text: v[0], done: false, createdAt: serverTimestamp() })),
+    h("div", { className: "card stack" }, rows.length ? h("ul", {}, ...rows.map(d => h("li", { className: d.done ? "done" : "" }, checkBtn("belanja", d), h("div", { className: "info" }, h("span", { textContent: d.text })), delBtn("belanja", d)))) : h("p", { className: "mute", style: "margin:0", textContent: "Daftar belanja kosong." }),
+      rows.some(d => d.done) ? h("button", { className: "btn ghost sm", style: "align-self:flex-start", textContent: "Hapus yang sudah dibeli", onclick: () => rows.filter(d => d.done).forEach(d => deleteDoc(doc(col("belanja"), d.id))) }) : h("span")));
+}
+
+/* Sehat */
+function vSehat() {
+  const k = seg.sehat;
+  return h("div", { className: "view" }, h("h1", { textContent: "Sehat" }), segBar("sehat", [["minum", "Minum"], ["tidur", "Tidur"], ["mens", "Mens"]]), k === "minum" ? pWater() : k === "tidur" ? pSleep() : pMens());
+}
+const goalLine = (f, unit, step) => {
+  const g = profile[f] || 8;
+  if (editGoal !== f) return h("div", { className: "row between" }, h("span", { className: "mute", textContent: "Target: " + g + " " + unit + " per hari" }), h("button", { className: "btn ghost sm", style: "flex:none", textContent: "Ubah", onclick: () => { editGoal = f; draw(true); } }));
+  const i = h("input", { className: "field", type: "number", min: "1", step, value: g, inputMode: "decimal", "aria-label": "Target" });
+  return h("div", { className: "row" }, i, h("button", { className: "btn sm", style: "flex:none", textContent: "Simpan", onclick: async () => { await setDoc(doc(db, "users", uid, "meta", "profile"), { [f]: Number(i.value) || g }, { merge: true }); editGoal = null; draw(true); } }));
+};
+function pWater() {
+  const g = profile.water || 8, n = waterToday();
+  const days = [...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(d.getDate() - i); const k = key(d); return [k, (data.water.find(x => x.id === k) || {}).glasses || 0]; });
+  return h("div", { className: "view" },
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Hari ini" }), h("div", { className: "big", textContent: n + " / " + g }), h("span", { className: "mute", textContent: "gelas" }), ruler(n / g * 100),
+      h("div", { className: "row" }, h("button", { className: "btn ghost", textContent: "−", "aria-label": "Kurangi satu gelas", onclick: () => setWater(n - 1) }), h("button", { className: "btn", textContent: "+ Satu gelas", onclick: () => setWater(n + 1) })), goalLine("water", "gelas", "1")),
+    h("div", { className: "card" }, h("span", { className: "label", textContent: "7 hari terakhir" }), h("ul", {}, ...days.map(([k, v]) => h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(k, { weekday: "long", day: "numeric", month: "short" }) }), ruler(v / g * 100)), h("b", { textContent: v + " gelas" }))))));
+}
+function pSleep() {
+  const d = h("input", { className: "field", type: "date", value: todayKey }), b = h("input", { className: "field", type: "time", value: "23:00" }), w = h("input", { className: "field", type: "time", value: "06:00" });
+  const mn = t => { const [x, y] = t.split(":"); return +x * 60 + +y; };
+  const save = () => { if (!d.value || !b.value || !w.value) return; const hrs = ((mn(w.value) - mn(b.value) + 1440) % 1440) / 60; document.activeElement.blur(); setDoc(doc(col("sleep"), d.value), { date: d.value, bed: b.value, wake: w.value, hours: Math.round(hrs * 10) / 10 }); };
+  const g = profile.sleep || 8, rows = [...data.sleep].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
+  const avg = rows.length ? rows.reduce((a, x) => a + x.hours, 0) / rows.length : 0;
+  return h("div", { className: "view" },
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Catat tidur" }),
+      h("label", { className: "f" }, "Tanggal bangun", d), h("div", { className: "row" }, h("label", { className: "f", style: "flex:1" }, "Jam tidur", b), h("label", { className: "f", style: "flex:1" }, "Jam bangun", w)),
+      h("button", { className: "btn", textContent: "Simpan tidur", onclick: save }), goalLine("sleep", "jam", "0.5")),
+    h("div", { className: "card" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: "7 catatan terakhir" }), h("span", { className: "mute", style: "font-size:12px", textContent: rows.length ? "Rata-rata " + (Math.round(avg * 10) / 10) + " jam, target " + g : "" })),
+      rows.length ? h("ul", {}, ...rows.map(x => h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(x.date, { weekday: "long", day: "numeric", month: "short" }) }), ruler(x.hours / g * 100), h("small", { textContent: x.bed + " sampai " + x.wake })), h("b", { textContent: x.hours + " jam" }), delBtn("sleep", x, true)))) : h("p", { className: "mute", style: "margin:8px 0 0", textContent: "Belum ada catatan tidur." })));
+}
+
+/* Mens */
+function mensInfo() {
+  const ds = [...new Set(data.mensDays.map(d => d.id))].sort();
+  if (!ds.length) return null;
+  const runs = []; ds.forEach(k => { const r = runs[runs.length - 1]; if (r && gap(r.e, k) <= 2) r.e = k; else runs.push({ s: k, e: k }); });
+  const cyc = []; for (let i = 1; i < runs.length; i++) cyc.push(gap(runs[i - 1].s, runs[i].s));
+  const rc = cyc.slice(-6), avg = rc.length ? Math.round(rc.reduce((a, b) => a + b, 0) / rc.length) : 28;
+  const last = runs[runs.length - 1], p = D(last.s); p.setDate(p.getDate() + avg);
+  const prev = cyc.slice(-7, -1);
+  return { runs, cyc, avg, last, pk: key(p), toPred: gap(todayKey, key(p)), len: Math.round(runs.reduce((a, r) => a + gap(r.s, r.e) + 1, 0) / runs.length), spread: rc.length > 1 ? Math.max(...rc) - Math.min(...rc) : 0, lc: cyc[cyc.length - 1], prevAvg: prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 0, one: !rc.length };
+}
+function mensNotes(m, on) {
+  if (!m) return ["Belum ada data. Ketuk tanggal hari pertama haidmu di kalender, lalu ketuk hari-hari berikutnya selama haid."];
+  const o = [];
+  if (on) o.push("Sedang haid, hari ke-" + (gap(m.last.s, todayKey) + 1) + ".");
+  else if (m.toPred > 0) o.push("Perkiraan haid berikutnya " + dstr(m.pk) + ", sekitar " + m.toPred + " hari lagi.");
+  else if (m.toPred === 0) o.push("Hari ini perkiraan haid dimulai.");
+  else o.push("Telat " + (-m.toPred) + " hari dari perkiraan (" + dstr(m.pk) + ").");
+  if (!on && m.toPred < 0) o.push("Haid bisa mundur karena stres, begadang, perubahan berat badan, sakit, atau kehamilan. Kalau telat lebih dari satu minggu, atau sering tidak teratur, sebaiknya periksa ke dokter.");
+  if (m.lc != null && (m.lc < 21 || (m.prevAvg && m.lc < m.prevAvg - 6))) o.push("Haid terakhir datang lebih cepat dari biasanya (jarak dari haid sebelumnya " + m.lc + " hari). Itu bisa terjadi karena stres atau perubahan pola hidup. Kalau haid keluar lagi hanya beberapa hari setelah selesai, terjadi berulang, atau darahnya banyak, sebaiknya periksa ke dokter.");
+  else if (m.lc != null && m.lc > 38) o.push("Haid terakhir datang lebih lambat dari biasanya (jarak " + m.lc + " hari). Kalau sering begini, ada baiknya periksa ke dokter.");
+  if (m.spread > 7) o.push("Siklusmu cukup bervariasi, jadi perkiraannya kurang pasti.");
+  o.push(m.one ? "Perkiraan memakai siklus standar 28 hari sampai ada dua haid tercatat." : "Rata-rata siklus " + m.avg + " hari, lama haid sekitar " + m.len + " hari.");
+  return o;
+}
+function pMens() {
+  if (locked()) return lockCard();
+  const m = mensInfo(), set = new Set(data.mensDays.map(d => d.id));
+  const first = new Date(cal.y, cal.m, 1), off = (first.getDay() + 6) % 7, dn = new Date(cal.y, cal.m + 1, 0).getDate();
+  const nav = n => () => { const d = new Date(cal.y, cal.m + n, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); draw(true); };
+  const cells = [...["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(x => h("span", { textContent: x })), ...Array(off).fill(0).map(() => h("i"))];
+  for (let d = 1; d <= dn; d++) {
+    const k = key(new Date(cal.y, cal.m, d)), on = set.has(k);
+    cells.push(h("button", { className: [on ? "p" : "", m && k === m.pk ? "pred" : "", k === todayKey ? "today" : ""].join(" "), textContent: d, "aria-label": dstr(k) + (on ? ", haid" : ""), onclick: () => on ? deleteDoc(doc(col("mensDays"), k)) : setDoc(doc(col("mensDays"), k), { date: k }) }));
+  }
+  return h("div", { className: "view" },
+    h("div", { className: "card stack" }, h("div", { className: "row between" }, h("button", { className: "btn ghost sm", textContent: "‹", "aria-label": "Bulan sebelumnya", onclick: nav(-1) }), h("b", { className: "serif", style: "font-size:20px", textContent: first.toLocaleDateString("id-ID", { month: "long", year: "numeric" }) }), h("button", { className: "btn ghost sm", textContent: "›", "aria-label": "Bulan berikutnya", onclick: nav(1) })), h("div", { className: "cal" }, ...cells),
+      h("p", { className: "mute", style: "margin:0;font-size:13px", textContent: "Kotak penuh adalah hari haid. Lingkaran putus-putus adalah perkiraan hari mulai. Ketuk tanggal untuk menandai atau membatalkan." })),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Ringkasan" }), ...mensNotes(m, set.has(todayKey)).map((t, i) => h("p", { style: "margin:0", className: i ? "mute" : "", textContent: t }))));
+}
+
+/* Profil */
+function vProfil() {
+  const nm = h("input", { className: "field", maxLength: 40, value: profile.name || "", placeholder: "Nama panggilanmu" });
+  const msg = h("p", { className: "mute", style: "margin:0;min-height:22px" });
+  const tema = localStorage.getItem("tema") || "auto";
+  const pin = h("input", { className: "field", type: "password", inputMode: "numeric", maxLength: 6, placeholder: profile.pin ? "PIN saat ini" : "PIN baru, 4 sampai 6 angka", autocomplete: "off" });
+  const pm = h("p", { className: "mute", style: "margin:0;min-height:22px" });
+  const pinBtn = h("button", { className: "btn", textContent: profile.pin ? "Matikan PIN" : "Aktifkan PIN", onclick: async () => {
+    if (!/^\d{4,6}$/.test(pin.value)) { pm.textContent = "PIN harus 4 sampai 6 angka."; return; }
+    const hv = await sha(uid + pin.value);
+    if (profile.pin) { if (hv !== profile.pin) { pm.textContent = "PIN salah."; return; } await setDoc(doc(db, "users", uid, "meta", "profile"), { pin: "" }, { merge: true }); unlocked = false; }
+    else { await setDoc(doc(db, "users", uid, "meta", "profile"), { pin: hv }, { merge: true }); unlocked = true; }
+    pin.value = "";
+  } });
+  return h("div", { className: "view" }, h("h1", { textContent: "Profil" }),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Akun" }), h("span", { className: "mute", textContent: auth.currentUser?.email || "" }),
+      h("label", { className: "f" }, "Nama panggilan", nm),
+      h("button", { className: "btn", textContent: "Simpan", onclick: async () => { try { await setDoc(doc(db, "users", uid, "meta", "profile"), { name: nm.value.trim() }, { merge: true }); msg.textContent = "Tersimpan."; } catch { msg.textContent = "Gagal menyimpan. Periksa koneksi."; } } }), msg),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Tampilan" }), h("div", { className: "seg" }, ...[["auto", "Ikuti perangkat"], ["light", "Terang"], ["dark", "Gelap"]].map(([k, l]) => h("button", { className: tema === k ? "on" : "", textContent: l, onclick: () => { localStorage.setItem("tema", k); applyTheme(); draw(true); } })))),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Kunci PIN" }), h("span", { className: "mute", textContent: "PIN mengunci Diary dan Mens. Terkunci lagi setiap aplikasi ditutup atau ditinggalkan. PIN ini pengaman tambahan, bukan enkripsi." }), pin, pinBtn, pm),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Cadangan data" }), h("span", { className: "mute", textContent: "Unduh semua isi bukumu sebagai satu file. Sebaiknya sebulan sekali." }),
+      h("button", { className: "btn ghost", textContent: "Unduh cadangan", onclick: async () => { const out = { diekspor: new Date().toISOString(), profil: { ...profile, pin: undefined } }; for (const k of COLS) out[k] = (await getDocs(col(k))).docs.map(d => ({ id: d.id, ...d.data() })); const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })), download: "cadangan-buku-pribadi-" + todayKey + ".json" }); a.click(); URL.revokeObjectURL(a.href); } })),
+    h("button", { className: "btn", textContent: "Keluar", onclick: () => signOut(auth) }));
+}
+
+/* Router */
+const V = { beranda: vHome, hari: vToday, catatan: vCatatan, uang: vUang, sehat: vSehat, profil: vProfil };
+function draw(force) {
+  if (!uid) return;
+  const a = document.activeElement, m = $("#main");
+  if (!force && m.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === cur));
+  m.replaceChildren(V[cur]());
+}
+function go(v) { cur = v; noteOpen = null; editGoal = null; draw(true); window.scrollTo(0, 0); }
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.v); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && profile.pin && unlocked) { unlocked = false; if (uid) draw(true); } });
+
+/* Login */
+const errText = { "auth/invalid-credential": "Email atau kata sandi salah.", "auth/invalid-email": "Format email belum benar.", "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.", "auth/network-request-failed": "Tidak ada koneksi internet." };
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("#err").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#pass").value); }
+  catch (err) { $("#err").textContent = errText[err.code] || "Gagal masuk. Coba lagi."; }
+});
+onAuthStateChanged(auth, user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  $("#auth").classList.toggle("hide", !!user);
+  $("#app").classList.toggle("hide", !user);
+  if (!user) { uid = null; unlocked = false; return; }
+  uid = user.uid; cur = "beranda";
+  COLS.forEach(k => unsubs.push(onSnapshot(k === "tasks" ? query(col(k), where("date", "==", todayKey)) : col(k), s => {
+    data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (k === "tasks") data.tasks.sort((a, b) => ts(a) - ts(b));
+    draw();
+  }, () => { $("#main").textContent = "Data belum bisa dimuat. Periksa koneksi dan aturan database."; })));
+  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "profile"), s => { profile = { name: "", target: 0, water: 8, sleep: 8, pin: "", ...(s.data() || {}) }; draw(); }));
+  draw(true);
+});
+</script>
+</body>
+</html>
