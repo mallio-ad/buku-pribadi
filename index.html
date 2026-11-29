@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F4">
+<title>Buku Pribadi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F5F4;--card:#fff;--ink:#1C1C1E;--mute:#6B6B6F;--line:rgba(28,28,30,.14);--acc:#1F6F6B;--err:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'DM Sans',sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.serif{font-family:'Fraunces',serif}
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--acc)}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:999px;height:48px;padding:0 22px;font-weight:600;cursor:pointer}
+.field{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+/* Login */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#auth form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#auth h1{margin:0 0 8px;font:600 40px/1 'Fraunces',serif}
+#err{margin:0;color:var(--err);font-size:14px;min-height:20px}
+/* App */
+main{max-width:640px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 120px}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex}
+nav button{flex:1;background:none;border:0;color:var(--mute);font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+nav button i{width:24px;height:3px;background:transparent}
+nav button.on{color:var(--ink)}
+nav button.on i{background:var(--acc)}
+.view{display:flex;flex-direction:column;gap:18px}
+.date{display:flex;align-items:flex-end;gap:14px}
+.date b{font:600 96px/.85 'Fraunces',serif}
+.date div{display:flex;flex-direction:column;padding-bottom:4px}
+.ruler,.ruler i{height:14px;background:repeating-linear-gradient(90deg,rgba(28,28,30,.18) 0 4px,transparent 4px 7px)}
+.ruler i{display:block;background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 7px)}
+form.add{display:flex;gap:10px}
+form.add .field{flex:1}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed rgba(28,28,30,.22)}
+li:first-child{border-top:0}
+li .box{width:24px;height:24px;flex:none;border:1.5px solid var(--ink);border-radius:6px;background:none;cursor:pointer;color:#fff;padding:0}
+li.done .box{background:var(--ink)}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;color:var(--mute)}
+li .del{background:none;border:0;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer}
+@media(min-width:900px){
+ nav{top:0;right:auto;bottom:0;width:200px;height:auto;flex-direction:column;justify-content:flex-start;padding:48px 16px;border-top:0;border-right:1px solid var(--line)}
+ nav button{flex:none;flex-direction:row;justify-content:flex-start;height:44px;padding:0 12px;font-size:15px;border-radius:10px}
+ nav button i{width:3px;height:18px}
+ main{margin-left:200px;margin-right:auto;max-width:720px;padding-bottom:64px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="hide">
+ <form id="loginForm">
+  <h1>Buku Pribadi</h1>
+  <input class="field" id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input class="field" id="pass" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+  <p id="err" role="alert"></p>
+  <button class="btn" type="submit">Masuk</button>
+ </form>
+</section>
+
+<div id="app" class="hide">
+ <main>
+  <section class="view" id="v-beranda">
+   <div class="date"><b id="dNum"></b><div><span class="label" id="dDay"></span><span class="serif" id="dMonth" style="font-size:22px"></span></div></div>
+   <p class="mute" id="summary" style="margin:0"></p>
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span class="label">Tugas hari ini</span><span class="mute" id="count" style="font-size:12px"></span></div>
+    <div class="ruler"><i id="bar" style="width:0"></i></div>
+    <button class="btn" id="goToday" style="margin-top:16px;height:44px">Buka Hari Ini</button>
+   </div>
+  </section>
+
+  <section class="view hide" id="v-hari">
+   <div><span class="label" id="hDate"></span><h1 class="serif" style="margin:4px 0 0;font-size:44px;line-height:1">Hari Ini</h1></div>
+   <form class="add" id="addForm">
+    <input class="field" id="newTask" placeholder="Tulis tugas baru" maxlength="200" aria-label="Tugas baru" required>
+    <button class="btn" type="submit">Tambah</button>
+   </form>
+   <div class="card"><ul id="list"></ul><p class="mute hide" id="empty" style="margin:0">Belum ada tugas hari ini. Tulis yang pertama di atas.</p></div>
+  </section>
+
+  <section class="view hide" id="v-catatan"><h1 class="serif" style="margin:0;font-size:44px">Catatan</h1><div class="card mute">Diary dan catatan cepat dibuat di tahap berikutnya.</div></section>
+  <section class="view hide" id="v-uang"><h1 class="serif" style="margin:0;font-size:44px">Keuangan</h1><div class="card mute">Tabungan, wishlist, dan belanja dibuat di tahap berikutnya.</div></section>
+  <section class="view hide" id="v-lain"><h1 class="serif" style="margin:0;font-size:44px">Lainnya</h1><div class="card"><button class="btn" id="logout">Keluar</button></div></section>
+ </main>
+ <nav id="nav">
+  <button data-v="beranda" class="on"><i></i>Beranda</button>
+  <button data-v="hari"><i></i>Hari Ini</button>
+  <button data-v="catatan"><i></i>Catatan</button>
+  <button data-v="uang"><i></i>Keuangan</button>
+  <button data-v="lain"><i></i>Lainnya</button>
+ </nav>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDr5xvLTnlr10tyTzFOBmZy8etHrh7z2KI",
+  authDomain: "buku-pribadi-f8c50.firebaseapp.com",
+  projectId: "buku-pribadi-f8c50",
+  storageBucket: "buku-pribadi-f8c50.firebasestorage.app",
+  messagingSenderId: "936959050292",
+  appId: "1:936959050292:web:0dbd3feac1128dbf450061"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = s => document.querySelector(s);
+
+const now = new Date();
+const todayKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+const fmt = (o) => now.toLocaleDateString("id-ID", o);
+$("#dNum").textContent = now.getDate();
+$("#dDay").textContent = fmt({ weekday: "long" });
+$("#dMonth").textContent = fmt({ month: "long", year: "numeric" });
+$("#hDate").textContent = fmt({ weekday: "long", day: "numeric", month: "long" });
+
+function show(v) {
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("hide", s.id !== "v-" + v));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
+$("#goToday").addEventListener("click", () => show("hari"));
+
+const errText = {
+  "auth/invalid-credential": "Email atau kata sandi salah.",
+  "auth/invalid-email": "Format email belum benar.",
+  "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
+  "auth/network-request-failed": "Tidak ada koneksi internet."
+};
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#err").textContent = "";
+  try {
+    await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#pass").value);
+  } catch (err) {
+    $("#err").textContent = errText[err.code] || "Gagal masuk. Coba lagi.";
+  }
+});
+$("#logout").addEventListener("click", () => signOut(auth));
+
+let unsub = null, tasks = [], tasksCol = null;
+
+function render() {
+  const list = $("#list");
+  list.textContent = "";
+  tasks.forEach(t => {
+    const li = document.createElement("li");
+    if (t.done) li.className = "done";
+    const box = document.createElement("button");
+    box.className = "box";
+    box.setAttribute("aria-label", t.done ? "Tandai belum selesai" : "Tandai selesai");
+    box.innerHTML = t.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : "";
+    box.onclick = () => updateDoc(doc(tasksCol, t.id), { done: !t.done });
+    const txt = document.createElement("span");
+    txt.textContent = t.text;
+    const del = document.createElement("button");
+    del.className = "del";
+    del.setAttribute("aria-label", "Hapus tugas");
+    del.textContent = "×";
+    del.onclick = () => deleteDoc(doc(tasksCol, t.id));
+    li.append(box, txt, del);
+    list.append(li);
+  });
+  $("#empty").classList.toggle("hide", tasks.length > 0);
+  const done = tasks.filter(t => t.done).length;
+  $("#count").textContent = tasks.length ? done + " dari " + tasks.length + " selesai" : "";
+  $("#bar").style.width = (tasks.length ? Math.round(done / tasks.length * 100) : 0) + "%";
+  $("#summary").textContent = tasks.length
+    ? (done === tasks.length ? "Semua tugas hari ini sudah selesai." : "Ada " + (tasks.length - done) + " hal yang belum selesai hari ini.")
+    : "Belum ada tugas untuk hari ini.";
+}
+
+$("#addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("#newTask").value.trim();
+  if (!text) return;
+  $("#newTask").value = "";
+  await addDoc(tasksCol, { text, done: false, date: todayKey, createdAt: serverTimestamp() });
+});
+
+onAuthStateChanged(auth, user => {
+  if (unsub) { unsub(); unsub = null; }
+  $("#auth").classList.toggle("hide", !!user);
+  $("#app").classList.toggle("hide", !user);
+  if (!user) { tasks = []; return; }
+  show("beranda");
+  tasksCol = collection(db, "users", user.uid, "tasks");
+  unsub = onSnapshot(query(tasksCol, where("date", "==", todayKey)), snap => {
+    tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.createdAt?.seconds ?? 9e15) - (b.createdAt?.seconds ?? 9e15));
+    render();
+  }, () => { $("#summary").textContent = "Data belum bisa dimuat. Periksa koneksi dan aturan database."; });
+});
+</script>
+</body>
+</html>
