@@ -30,7 +30,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 #auth form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
 #err{margin:0;color:var(--err);font-size:14px;min-height:20px}
 main{max-width:640px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 120px}
-nav{position:fixed;left:0;right:0;bottom:0;height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nh,72px) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex}
 nav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0}
 nav button i{width:22px;height:3px}
 nav button.on{color:var(--ink)}
@@ -115,7 +115,7 @@ li.done .info span{text-decoration:line-through;color:var(--mute)}
 .pill.acc{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600;padding:6px 14px}
 .ar{margin:0;font:400 30px/2.1 'Amiri','Scheherazade New',serif;text-align:right;direction:rtl}
 .la{margin:0;font-size:17px;line-height:1.7}
-.ctl{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.ctl{position:sticky;bottom:calc(var(--nh,72px) + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:10px;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
 .ibtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .ibtn:disabled{opacity:.35;cursor:default}
 .ibtn.on{border-color:var(--acc);color:var(--acc)}
@@ -250,22 +250,22 @@ nav button:active{opacity:.6}
 /* ===== Kerangka aplikasi: bagian atas dan bawah diam, hanya isi yang menggulir ===== */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #auth{position:fixed;inset:0;min-height:0;overflow:auto}
-#app{position:fixed;inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0;display:flex;flex-direction:column}
+#app{position:fixed;inset:0 0 calc(var(--nh,72px) + env(safe-area-inset-bottom)) 0;display:flex;flex-direction:column}
 main{flex:1;min-height:0;width:100%;max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 24px 0;overflow:hidden;display:flex;flex-direction:column}
 main>.view{flex:1;min-height:0;gap:0}
 .view.shell>.fx{display:flex;flex-direction:column;gap:18px;flex:none;padding-bottom:14px}
-.view.shell>.sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px;padding:4px 2px 96px;margin:0 -2px;scrollbar-width:thin}
+.view.shell>.sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px;padding:4px 2px 20px;margin:0 -2px;scrollbar-width:thin}
 .view.shell>.ctl{flex:none;position:static;margin-top:0;bottom:auto}
 .ctl::after{display:none}
 @media(min-width:900px){
  #app{inset:0 0 0 200px}
  main{margin:0;max-width:720px;padding-bottom:0}
- .view.shell>.sc{padding-bottom:48px}
+ .view.shell>.sc{padding-bottom:24px}
 }
 @media(max-height:520px){
  main{overflow-y:auto;display:block}
  main>.view{height:auto}
- .view.shell>.sc{overflow:visible;padding-bottom:96px}
+ .view.shell>.sc{overflow:visible;padding-bottom:24px}
  .view.shell>.ctl{position:sticky;bottom:0;background:var(--bg)}
 }
 /* ===== Perbaikan kerangka ===== */
@@ -276,6 +276,21 @@ main>.view{flex:1;min-height:0;gap:0}
 .zrange{flex:1;min-width:0;accent-color:var(--acc);height:32px;margin:0}
 .zrow{display:flex;align-items:center;gap:12px}
 .zrow span{color:var(--mute);line-height:1}
+/* ===== Navbar HP: ikon + label ===== */
+@media(max-width:899px){
+ :root{--nh:64px}
+ nav button{position:relative;gap:4px;font-size:10.5px;letter-spacing:0;white-space:nowrap;min-width:0}
+ nav button i,nav button.on i{width:24px;height:24px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+ nav button.on{font-weight:600}
+ nav button.on::before{content:"";position:absolute;top:0;left:50%;width:24px;height:3px;margin-left:-12px;border-radius:0 0 3px 3px;background:var(--acc)}
+ nav button[data-v=beranda]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M4 11l8-7 8 7%22/%3E%3Cpath d=%22M6 10v10h12V10%22/%3E%3Cpath d=%22M10 20v-6h4v6%22/%3E%3C/svg%3E")}
+ nav button[data-v=hari]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M8.5 12.5l2.5 2.5 4.5-5.5%22/%3E%3C/svg%3E")}
+ nav button[data-v=catatan]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M5 4h11l3 3v13H5z%22/%3E%3Cpath d=%22M8.5 11h7M8.5 15h5%22/%3E%3C/svg%3E")}
+ nav button[data-v=uang]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z%22/%3E%3Cpath d=%22M4 7l11-3v3%22/%3E%3Ccircle cx=%2216%22 cy=%2213.5%22 r=%221%22/%3E%3C/svg%3E")}
+ nav button[data-v=sehat]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z%22/%3E%3C/svg%3E")}
+ nav button[data-v=ibadah]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z%22/%3E%3C/svg%3E")}
+ nav button[data-v=profil]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx=%2212%22 cy=%228.5%22 r=%223.5%22/%3E%3Cpath d=%22M5 20c0-3.6 3-6 7-6s7 2.4 7 6%22/%3E%3C/svg%3E")}
+}
 </style>
 </head>
 <body>
