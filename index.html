@@ -175,7 +175,7 @@ nav button:active{opacity:.6}
 /* ===== Editor catatan: buku bergaris, gaya senada dengan aplikasi ===== */
 .tapbtn{min-width:0}
 .tapbtn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.ntbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);padding:6px 0}
+.ntbar{position:sticky;top:-4px;z-index:15;background:var(--bg);padding:6px 0}
 .ntrow{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none}
 .ntrow::-webkit-scrollbar{display:none}
 .ntb{position:relative;flex:none;min-width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0 6px;font:500 16px 'DM Sans',sans-serif;transition:background-color .15s ease,transform .12s ease}
@@ -232,7 +232,7 @@ nav button:active{opacity:.6}
 .tbh svg,.tbd svg,.tbr svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== Daftar catatan ===== */
-.ntsearch{position:relative}
+.ntsearch{position:relative;flex:1;min-width:0}
 .ntsearch .field{padding-left:46px}
 .ntsearch svg{position:absolute;left:15px;top:13px;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
 .ntgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -245,10 +245,7 @@ nav button:active{opacity:.6}
 .ntcard small svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ntempty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:36px 24px}
 .ntempty svg{width:40px;height:40px;stroke:var(--mute);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.ntfab{position:fixed;right:24px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:8px;height:52px;padding:0 22px 0 16px;border:0;border-radius:999px;background:var(--ink);color:var(--on);font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.ntfab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-.ntfab:active{opacity:.85}
-@media(min-width:900px){.ntgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ntfab{bottom:28px;right:auto;left:calc(200px + min(720px,100vw - 200px) - 24px);transform:translateX(-100%)}}
+@media(min-width:900px){.ntgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ===== Kerangka aplikasi: bagian atas dan bawah diam, hanya isi yang menggulir ===== */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -271,6 +268,14 @@ main>.view{flex:1;min-height:0;gap:0}
  .view.shell>.sc{overflow:visible;padding-bottom:96px}
  .view.shell>.ctl{position:sticky;bottom:0;background:var(--bg)}
 }
+/* ===== Perbaikan kerangka ===== */
+.view.shell>.sc>*{flex-shrink:0}
+.view.shell>.sc{scrollbar-width:none}
+.view.shell>.sc::-webkit-scrollbar{display:none}
+.view.shell>.fx{gap:12px;padding-bottom:10px}
+.zrange{flex:1;min-width:0;accent-color:var(--acc);height:32px;margin:0}
+.zrow{display:flex;align-items:center;gap:12px}
+.zrow span{color:var(--mute);line-height:1}
 </style>
 </head>
 <body>
@@ -347,6 +352,10 @@ function applyTheme() {
   document.documentElement.dataset.c = localStorage.getItem("warna") || "default";
   $("#tc").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || (dark ? "#151517" : "#F5F5F4");
 }
+/* Ukuran layar */
+const zoomPct = () => Math.min(130, Math.max(70, parseInt(localStorage.getItem("zoom"), 10) || 100));
+function applyZoom() { const z = zoomPct(); document.documentElement.style.zoom = z === 100 ? "" : String(z / 100); }
+applyZoom();
 applyTheme();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
@@ -404,7 +413,7 @@ function vToday() {
 
 /* Catatan */
 /* ===== Editor catatan (gaya Samsung Notes) ===== */
-Object.assign(EN, { "Cari catatan": "Search notes", "Kemarin": "Yesterday", "Catatan tidak ditemukan.": "No notes found.", "Belum ada catatan. Ketuk Catatan baru untuk mulai menulis.": "No notes yet. Tap New note to start writing.", "Catatan baru": "New note", "Menyimpan…": "Saving…", "Tersimpan": "Saved", "Mode tulisan tangan": "Handwriting mode", "Urungkan": "Undo", "Ulangi aksi": "Redo", "Jenis huruf": "Font", "Ukuran huruf": "Font size", "Tebal": "Bold", "Miring": "Italic", "Garis bawah": "Underline", "Coret": "Strikethrough", "Warna teks": "Text color", "Sorot teks": "Highlight", "Daftar nomor": "Numbered list", "Daftar poin": "Bullet list", "Daftar centang": "Checklist", "Rata teks": "Alignment", "Rata kiri": "Align left", "Rata tengah": "Center", "Rata kanan": "Align right", "Rata kiri-kanan": "Justify", "Geser kanan": "Indent", "Geser kiri": "Outdent", "Kotak teks": "Text box", "Pena": "Pen", "Stabilo": "Highlighter", "Penghapus": "Eraser", "Ukuran pena": "Pen size", "Hapus semua coretan": "Clear all drawing", "Hapus semua coretan?": "Clear all drawing?", "Serif": "Serif", "Klasik": "Classic", "Mono": "Mono", "Tulisan tangan": "Handwriting", "Catatan terlalu besar. Kurangi coretan.": "Note too large. Reduce the drawing.", "Geser kotak teks": "Move text box", "Hapus kotak teks": "Delete text box", "Ubah ukuran kotak teks": "Resize text box" });
+Object.assign(EN, { "+ Baru": "+ New", "Ukuran layar": "Screen size", "Atur ukuran tampilan supaya nyaman di layarmu.": "Adjust the display size so it feels comfortable on your screen.", "Atur ulang": "Reset", "Cari catatan": "Search notes", "Kemarin": "Yesterday", "Catatan tidak ditemukan.": "No notes found.", "Belum ada catatan. Ketuk Catatan baru untuk mulai menulis.": "No notes yet. Tap New note to start writing.", "Catatan baru": "New note", "Menyimpan…": "Saving…", "Tersimpan": "Saved", "Mode tulisan tangan": "Handwriting mode", "Urungkan": "Undo", "Ulangi aksi": "Redo", "Jenis huruf": "Font", "Ukuran huruf": "Font size", "Tebal": "Bold", "Miring": "Italic", "Garis bawah": "Underline", "Coret": "Strikethrough", "Warna teks": "Text color", "Sorot teks": "Highlight", "Daftar nomor": "Numbered list", "Daftar poin": "Bullet list", "Daftar centang": "Checklist", "Rata teks": "Alignment", "Rata kiri": "Align left", "Rata tengah": "Center", "Rata kanan": "Align right", "Rata kiri-kanan": "Justify", "Geser kanan": "Indent", "Geser kiri": "Outdent", "Kotak teks": "Text box", "Pena": "Pen", "Stabilo": "Highlighter", "Penghapus": "Eraser", "Ukuran pena": "Pen size", "Hapus semua coretan": "Clear all drawing", "Hapus semua coretan?": "Clear all drawing?", "Serif": "Serif", "Klasik": "Classic", "Mono": "Mono", "Tulisan tangan": "Handwriting", "Catatan terlalu besar. Kurangi coretan.": "Note too large. Reduce the drawing.", "Geser kotak teks": "Move text box", "Hapus kotak teks": "Delete text box", "Ubah ukuran kotak teks": "Resize text box" });
 
 const nic = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>";
 const NI = {
@@ -495,8 +504,8 @@ function pNotes() {
   const grp = d => { const n = Math.round((t0 - sod(when(d))) / 864e5); if (n <= 0) return "Hari ini"; if (n === 1) return "Kemarin"; if (n < 7) return "7 hari terakhir"; return new Date(when(d) * 1000).toLocaleDateString(LOC(), { month: "long", year: "numeric" }); };
   const rows = [...data.notes].sort((a, b) => ut(b) - ut(a));
   const add = () => { noteOpen = "new"; draw(true); };
-  const fab = h("button", { type: "button", className: "ntfab", onclick: add }, h("span", { innerHTML: nic(NI.plus) }), "Catatan baru");
-  if (!rows.length) return h("div", { className: "stack" }, h("div", { className: "card ntempty" }, h("span", { innerHTML: nic(NI.hw) }), h("p", { className: "mute", style: "margin:0", textContent: "Belum ada catatan. Ketuk Catatan baru untuk mulai menulis." })), fab);
+  const addBtn = h("button", { type: "button", className: "btn", style: "flex:none", textContent: "+ Baru", onclick: add });
+  if (!rows.length) return h("div", { className: "stack" }, h("div", { className: "card ntempty" }, h("span", { innerHTML: nic(NI.hw) }), h("p", { className: "mute", style: "margin:0", textContent: "Belum ada catatan. Ketuk Catatan baru untuk mulai menulis." }), h("button", { type: "button", className: "btn", textContent: "+ Catatan baru", onclick: add })));
 
   const mkCard = d => {
     const sn = (d.text || "").trim(), th = sn ? "" : ntThumb(d.ink), hasInk = !!(d.ink && d.ink.length > 2);
@@ -518,7 +527,7 @@ function pNotes() {
     none.classList.toggle("hide", any);
   };
   const sw = h("div", { className: "ntsearch" }); sw.innerHTML = nic(NI.search); sw.append(q);
-  return h("div", { className: "stack" }, sw, ...order, none, fab);
+  return h("div", { className: "stack" }, h("form", { className: "row", onsubmit: e => e.preventDefault() }, sw, addBtn), ...order, none);
 }
 
 function ntEditor() {
@@ -784,7 +793,7 @@ function ntEditor() {
   const dateLbl = h("span", { className: "label", textContent: dstr(d.date || todayKey, { weekday: "long", day: "numeric", month: "long" }) });
   return h("div", { className: "stack" },
     h("div", { className: "row" }, h("button", { type: "button", className: "btn ghost sm", style: "flex:none", textContent: "‹ Kembali", onclick: back }), status, h("button", { type: "button", className: "ibtn", "aria-label": "Hapus", innerHTML: nic(NI.trash).replace("<svg ", '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '), onclick: del })),
-    h("div", {}, dateLbl, h("div", { style: "margin-top:2px" }, title)),
+    h("div", { className: "ntmeta" }, dateLbl, h("div", { style: "margin-top:2px" }, title)),
     wrap, paper);
 }
 
@@ -1006,6 +1015,15 @@ function profCard(md, pr, onEdit) {
   const ring = h("div", { className: "pav", style: "background:conic-gradient(from 200deg," + [...pal, pal[0]].join(",") + ")" }, avatarEl(md, pr));
   return h("div", { className: "pcard" }, cover, ring, h("p", { className: "pname", txt: un }), h("p", { className: "mute", style: "margin:0", txt: em }));
 }
+function zoomCtl() {
+  const pct = h("b", { textContent: zoomPct() + "%", style: "min-width:44px;text-align:right" });
+  const r = h("input", { type: "range", className: "zrange", min: 70, max: 130, step: 5, value: zoomPct(), "aria-label": "Ukuran layar" });
+  r.oninput = () => { pct.textContent = r.value + "%"; };
+  r.onchange = () => { localStorage.setItem("zoom", r.value); applyZoom(); draw(true); };
+  const reset = zoomPct() === 100 ? "" : h("button", { type: "button", className: "btn ghost sm", style: "align-self:flex-start", textContent: "Atur ulang", onclick: () => { localStorage.removeItem("zoom"); applyZoom(); draw(true); } });
+  return h("div", { className: "stack", style: "gap:10px" }, h("div", { className: "zrow" }, h("span", { style: "font-size:13px", textContent: "A" }), r, h("span", { style: "font-size:22px", textContent: "A" }), pct), reset);
+}
+
 function vProfil() {
   if (profEdit) return vProfEdit();
   const tw = localStorage.getItem("warna") || "default", tm = localStorage.getItem("tema") || "auto";
@@ -1016,6 +1034,7 @@ function vProfil() {
       h("div", { className: "seg" }, ...[["auto", "Ikuti perangkat"], ["light", "Terang"], ["dark", "Gelap"]].map(([k, l]) => h("button", { className: tm === k ? "on" : "", textContent: l, onclick: () => { localStorage.setItem("tema", k); applyTheme(); draw(true); } }))),
       h("span", { className: "mute", style: "margin-top:6px", textContent: "Tema warna" }),
       h("div", { className: "sws" }, ...THEMES.map(([k, n, bg, ac]) => h("button", { className: "sw" + (tw === k ? " on" : ""), "aria-label": n, onclick: () => { localStorage.setItem("warna", k); applyTheme(); draw(true); } }, h("span", { className: "dot2", style: "background:linear-gradient(135deg," + bg + " 50%," + ac + " 50%)" }), h("small", { textContent: n }))))),
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Ukuran layar" }), h("span", { className: "mute", textContent: "Atur ukuran tampilan supaya nyaman di layarmu." }), zoomCtl()),
     h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Bahasa" }), h("div", { className: "seg" }, ...[["id", "Indonesia"], ["en", "English"]].map(([k, l]) => h("button", { className: lang === k ? "on" : "", txt: l, onclick: () => { lang = k; localStorage.setItem("lang", k); applyLang(); } })))),
     h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Cadangan data" }), h("span", { className: "mute", textContent: "Unduh semua isi bukumu sebagai satu file. Sebaiknya sebulan sekali." }),
       h("button", { className: "btn ghost", textContent: "Unduh cadangan", onclick: async () => { const out = { diekspor: new Date().toISOString(), profil: { ...profile } }; for (const k of COLS) out[k] = (await getDocs(col(k))).docs.map(d => ({ id: d.id, ...d.data() })); const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })), download: "kipz-" + todayKey + ".json" }); a.click(); URL.revokeObjectURL(a.href); } })),
