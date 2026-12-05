@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5F5F4" id="tc">
 <title>Kipz</title>
+<script>try{var _t=localStorage.getItem("tema")||"auto",_d=_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",_d);document.documentElement.dataset.c=localStorage.getItem("warna")||"default"}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=DM+Sans:wght@400;500;600&family=Amiri:wght@400;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F5F4;--card:#fff;--ink:#1C1C1E;--on:#fff;--mute:#6B6B6F;--line:rgba(28,28,30,.14);--acc:#1F6F6B;--err:#B3261E}
@@ -490,11 +491,6 @@ ul.rdl li{padding:0;border:0}
  .hcard .date b{font-size:96px}
 }
 @media(min-width:900px) and (max-width:1100px){main{padding:36px 28px 0}}
-/* ===== Scroll lebih halus: konten memudar di tepi, bukan terpotong ===== */
-.view.shell>.sc:not(:has(.ntbar)){-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 16px),transparent 100%)}
-.view.shell>.sc{scroll-padding-top:22px}
-.view.shell>.fx+.sc{padding-top:22px;margin-top:-10px}
-.view.shell>.fx:not(:has(>:not(h1.pg,button.bk)))+.sc{padding-top:22px;margin-top:-14px}
 /* ===== Card tanggal Beranda ===== */
 .hhead{display:flex}
 .hside{display:flex;align-items:center;gap:12px}
@@ -579,6 +575,13 @@ nav button[data-v=ultah]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 @media(prefers-reduced-motion:reduce){.cf{display:none}}
 .cal button.bd{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:600}
 .cal button.bd.sel{background:var(--ink);color:var(--on)}
+
+/* ===== Statistik ===== */
+.ticks{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:3px;height:76px;border-bottom:1px solid var(--line)}
+.ticks i{flex:1 1 0;max-width:8px;min-height:3px;border-radius:2px;background:var(--acc)}
+.ticks i.lo{opacity:.4}
+.ticks i.nil{background:var(--line)}
+.ticks u{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--mute);opacity:.7;pointer-events:none;text-decoration:none}
 </style>
 </head>
 <body>
@@ -652,6 +655,7 @@ const money = n => new Intl.NumberFormat(LOC(), { style: "currency", currency: "
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const ruler = p => h("div", { className: "ruler" }, h("i", { style: "width:" + Math.max(0, Math.min(100, p)) + "%" }));
 const ts = d => d.createdAt?.seconds ?? 9e15;
+const tms = d => d.at ?? (d.createdAt && d.createdAt.seconds != null ? d.createdAt.seconds * 1000 + Math.floor((d.createdAt.nanoseconds || 0) / 1e6) : 9e15);
 const rel = sec => { if (!sec) return "baru saja"; const x = Math.floor(Date.now() / 1000 - sec); if (x < 60) return "baru saja"; if (x < 3600) return Math.floor(x / 60) + " mnt"; if (x < 86400) return Math.floor(x / 3600) + " jam"; return new Date(sec * 1000).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }); };
 
 /* Tema */
@@ -684,7 +688,7 @@ const waterToday = () => (data.water.find(x => x.id === todayKey) || {}).glasses
 const setWater = n => setDoc(doc(col("water"), todayKey), { date: todayKey, glasses: Math.max(0, n) });
 const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
-const segBar = (g, items) => h("div", { className: "seg" }, ...items.map(([k, l]) => h("button", { className: seg[g] === k ? "on" : "", textContent: l, onclick: () => { seg[g] = k; noteOpen = null; waterGrp = null; sav.hist = false; slp.grp = null; draw(true); } })));
+const segBar = (g, items) => h("div", { className: "seg" }, ...items.map(([k, l]) => h("button", { className: seg[g] === k ? "on" : "", textContent: l, onclick: () => { seg[g] = k; noteOpen = null; waterGrp = null; sav.hist = false; slp.grp = null; mensUi.hist = false; hst.w = hst.s = false; draw(true); } })));
 const card = (label, right, ...kids) => h("div", { className: "card stack" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: label }), h("span", { className: "mute", style: "font-size:12px", textContent: right || "" })), ...kids);
 const addForm = (fields, btn, onAdd) => {
   const els = fields.map(f => { const e = h("input", { className: "field", type: f.type || "text", placeholder: f.ph, required: !f.opt, maxLength: 200 }); if (f.type === "number") e.step = "any"; return e; });
@@ -1206,13 +1210,13 @@ function pDiary() {
   const nav = n => () => { const d = new Date(dcal.y, dcal.m + n, 1); dcal.y = d.getFullYear(); dcal.m = d.getMonth(); draw(true); };
   const cells = [...["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(x => h("span", { textContent: x })), ...Array(off).fill(0).map(() => h("i"))];
   for (let d = 1; d <= dn; d++) { const k = key(new Date(dcal.y, dcal.m, d)); cells.push(h("button", { className: [k === dsel ? "sel" : "", has.has(k) ? "dot" : "", k === todayKey ? "today" : ""].join(" "), textContent: d, "aria-label": has.has(k) ? L("{0}, ada postingan", dstr(k)) : dstr(k), onclick: () => { dsel = k; draw(true); } })); }
-  const day = data.diary.filter(d => d.date === dsel).sort((a, b) => ts(b) - ts(a));
+  const day = data.diary.filter(d => d.date === dsel).sort((a, b) => tms(a) - tms(b));
   const tm = d => d.createdAt ? new Date(d.createdAt.seconds * 1000).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }) : L("baru saja");
-  const post = () => { const v = ta.value.trim(); if (!v) return; ta.blur(); dsel = todayKey; dcal.y = now.getFullYear(); dcal.m = now.getMonth(); addDoc(col("diary"), { text: v, date: todayKey, createdAt: serverTimestamp() }); };
+  const post = () => { const v = ta.value.trim(); if (!v) return; ta.blur(); dsel = todayKey; dcal.y = now.getFullYear(); dcal.m = now.getMonth(); addDoc(col("diary"), { text: v, date: todayKey, createdAt: serverTimestamp(), at: Date.now() }); };
   const compose = h("div", { className: "card stack" }, ta, h("div", { className: "row between" }, cnt, h("button", { className: "btn sm", textContent: "Kirim", style: "flex:none", onclick: post })));
   const tabs = h("div", { className: "dtabs", role: "tablist" }, ...[[false, "Kalender"], [true, "Semua"]].map(([v, l]) => h("button", { type: "button", role: "tab", "aria-selected": dv.all === v ? "true" : "false", className: dv.all === v ? "on" : "", textContent: l, onclick: () => { dv.all = v; dv.n = 40; draw(true); } })));
   if (dv.all) {
-    const all = [...data.diary].sort((a, b) => b.date.localeCompare(a.date) || ts(b) - ts(a)), shown = all.slice(0, dv.n), kids = [];
+    const all = [...data.diary].sort((a, b) => a.date.localeCompare(b.date) || tms(a) - tms(b)), shown = all.slice(-dv.n), kids = [];
     let lastD = null;
     shown.forEach(d => {
       if (d.date !== lastD) { lastD = d.date; kids.push(h("span", { className: "label", style: "display:block;margin:16px 0 2px", textContent: dstr(d.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) })); }
@@ -1220,8 +1224,8 @@ function pDiary() {
     });
     return h("div", { className: "view" }, compose, tabs,
       h("div", { className: "card" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: "Semua postingan" }), h("span", { className: "mute", style: "font-size:12px", textContent: L("{0} postingan", all.length) })),
-        ...(all.length ? kids : [h("p", { className: "mute", style: "margin:8px 0 0", textContent: "Belum ada postingan." })]),
-        ...(all.length > shown.length ? [h("button", { className: "btn soft", style: "width:100%;margin-top:14px", textContent: "Tampilkan lebih banyak", onclick: () => { dv.n += 40; draw(true); } })] : [])));
+        ...(all.length > shown.length ? [h("button", { className: "btn soft", style: "width:100%;margin-top:14px", textContent: "Tampilkan lebih banyak", onclick: () => { dv.n += 40; draw(true); } })] : []),
+        ...(all.length ? kids : [h("p", { className: "mute", style: "margin:8px 0 0", textContent: "Belum ada postingan." })])));
   }
   return h("div", { className: "view" },
     compose, tabs,
@@ -1333,22 +1337,43 @@ const goalLine = (f, unit, step) => {
   const i = h("input", { className: "field", type: "number", min: "1", step, value: g, inputMode: "decimal", "aria-label": "Target" });
   return h("div", { className: "row" }, i, h("button", { className: "btn sm", style: "flex:none", textContent: "Simpan", onclick: async () => { await setDoc(doc(db, "users", uid, "meta", "profile"), { [f]: Number(i.value) || g }, { merge: true }); editGoal = null; draw(true); } }));
 };
+
+/* ===== Statistik Sehat ===== */
+const hst = { w: false, s: false, r: 7 };
+const dk = i => { const d = new Date(now); d.setDate(d.getDate() - i); return key(d); };
+const ticks = (vals, goal, o = {}) => {
+  const mx = Math.max(goal || 0, ...vals.map(x => x.v || 0), 1) * 1.1;
+  const box = h("div", { className: "ticks" }, ...vals.map(x => { const full = x.v != null && (o.full ? o.full(x.v) : (!goal || x.v >= goal)); return h("i", { className: x.v == null ? "nil" : full ? "" : "lo", style: x.v == null ? "" : "height:" + Math.max(3, x.v / mx * 100).toFixed(1) + "%" }); }));
+  if (goal) box.append(h("u", { style: "bottom:" + (goal / mx * 100).toFixed(1) + "%" }));
+  box.setAttribute("role", "img"); box.setAttribute("aria-label", L("Grafik"));
+  return h("div", { className: "stack", style: "gap:6px" }, box, h("div", { className: "row between mute", style: "font-size:12px" }, h("span", { textContent: o.l0 || "" }), h("span", { textContent: o.l1 || "" })));
+};
+const hero = (v, cap) => h("div", { className: "stack", style: "gap:2px" }, h("div", { className: "big", style: "font-size:44px;overflow-wrap:anywhere", textContent: v }), h("span", { className: "mute", textContent: cap }));
+const rows = items => h("ul", {}, ...items.map(([l, v]) => h("li", { style: "justify-content:space-between" }, h("span", { className: "mute", textContent: l }), h("b", { textContent: v }))));
+const rangeTg = () => h("div", { className: "row", style: "gap:8px;flex:none" }, ...[7, 30].map(n => h("button", { type: "button", className: "tg" + (hst.r === n ? " on" : ""), "aria-pressed": hst.r === n ? "true" : "false", textContent: L(n + " hari"), onclick: () => { hst.r = n; draw(true); } })));
+const statRow = (fn, sub) => h("li", {}, h("button", { className: "tapbtn", onclick: fn }, h("b", { textContent: "Riwayat dan statistik" }), h("small", { textContent: sub })), h("span", { className: "mute", style: "font-size:22px", textContent: "›" }));
+const backBtn = fn => h("button", { className: "bk", "aria-label": L("Kembali"), textContent: "‹", onclick: fn });
 function pWater() {
   const g = profile.water || 8, n = waterToday();
   const val = k => (data.water.find(x => x.id === k) || {}).glasses || 0;
-  const wk = i => [...Array(7)].map((_, j) => { const d = new Date(now); d.setDate(d.getDate() - i * 7 - j); const k = key(d); return [k, val(k)]; });
   const f = k => dstr(k, { day: "numeric", month: "short" });
-  if (waterGrp !== null) {
-    const days = wk(waterGrp);
-    return h("div", { className: "view" }, h("button", { className: "bk", "aria-label": L("Kembali"), textContent: "‹", onclick: () => { waterGrp = null; draw(true); } }),
-      h("div", { className: "card" }, h("span", { className: "label", textContent: L("{0} sampai {1}", f(days[6][0]), f(days[0][0])) }), h("ul", {}, ...days.map(([k, v]) => h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(k, { weekday: "long", day: "numeric", month: "short" }) }), ruler(v / g * 100)), h("b", { textContent: L("{0} gelas", v) }))))));
+  if (hst.w) {
+    const r = hst.r, days = [...Array(r)].map((_, i) => { const k = dk(r - 1 - i); return { k, v: val(k) }; });
+    const tot = days.reduce((a, x) => a + x.v, 0), hit = days.filter(x => x.v >= g).length, mxv = Math.max(...days.map(x => x.v));
+    let st = 0; const i0 = val(dk(0)) >= g ? 0 : 1; while (st < 3650 && val(dk(i0 + st)) >= g) st++;
+    return h("div", { className: "view" }, backBtn(() => { hst.w = false; draw(true); }),
+      h("div", { className: "card stack" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: "Statistik" }), rangeTg()),
+        hero(L("{0} gelas", Math.round(tot / r * 10) / 10), L("Rata-rata per hari")),
+        ticks(days, g, { l0: f(days[0].k), l1: f(days[r - 1].k) }),
+        rows([[L("Target tercapai"), L("{0} dari {1} hari", hit, r)], [L("Beruntun"), L("{0} hari", st)], [L("Terbanyak"), L("{0} gelas", mxv)]])),
+      h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }),
+        h("ul", {}, ...[...days].reverse().map(x => h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(x.k, { weekday: "long", day: "numeric", month: "short" }) }), ruler(x.v / g * 100)), h("b", { textContent: L("{0} gelas", x.v) }))))));
   }
-  const groups = [0].map(i => { const ds = wk(i), tot = ds.reduce((a, x) => a + x[1], 0), hit = ds.filter(x => x[1] >= g).length;
-    return h("li", {}, h("button", { className: "tapbtn", onclick: () => { waterGrp = i; draw(true); } }, h("b", { textContent: i ? L("{0} sampai {1}", f(ds[6][0]), f(ds[0][0])) : "7 hari terakhir" }), h("small", { textContent: L("Rata-rata {0} gelas per hari, target tercapai {1} dari 7 hari", Math.round(tot / 7 * 10) / 10, hit) })), h("span", { className: "mute", style: "font-size:22px", textContent: "›" })); });
+  const d7 = [...Array(7)].map((_, i) => val(dk(i))), hit7 = d7.filter(v => v >= g).length;
   return h("div", { className: "view" },
     h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Hari ini" }), h("div", { className: "big", style: "font-size:44px", textContent: n + " / " + g }), h("span", { className: "mute", textContent: "gelas" }), ruler(n / g * 100),
       h("div", { className: "row" }, h("button", { className: "btn ghost", textContent: "−", "aria-label": "Kurangi satu gelas", onclick: () => setWater(n - 1) }), h("button", { className: "btn", textContent: "+ Satu gelas", onclick: () => setWater(n + 1) })), goalLine("water", "gelas", "1")),
-    h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }), h("ul", {}, ...groups)));
+    h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }), h("ul", {}, statRow(() => { hst.w = true; draw(true); }, L("Rata-rata {0} gelas per hari, target tercapai {1} dari 7 hari", Math.round(d7.reduce((a, v) => a + v, 0) / 7 * 10) / 10, hit7)))));
 }
 const slp = { grp: null, d: todayKey, b: "23:00", w: "06:00", open: null, y: now.getFullYear(), m: now.getMonth() };
 function pSleep() {
@@ -1361,12 +1386,22 @@ function pSleep() {
   const days = [...Array(7)].map((_, j) => { const d = new Date(now); d.setDate(d.getDate() - j); return key(d); });
   const logged = days.map(k => byDate[k]).filter(Boolean), tot = logged.reduce((a, x) => a + x.hours, 0), hit = logged.filter(x => x.hours >= g).length;
   const fd = k => dstr(k, { day: "numeric", month: "short" });
-  if (slp.grp !== null) {
-    return h("div", { className: "view" }, h("button", { className: "bk", "aria-label": L("Kembali"), textContent: "‹", onclick: () => { slp.grp = null; draw(true); } }),
-      h("div", { className: "card" }, h("span", { className: "label", textContent: L("{0} sampai {1}", fd(days[6]), fd(days[0])) }),
-        h("ul", {}, ...days.map(k => { const r = byDate[k];
-          return h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(k, { weekday: "long", day: "numeric", month: "short" }) }), ruler(r ? r.hours / g * 100 : 0), h("small", { textContent: r ? L("{0} sampai {1}", r.bed, r.wake) : "Belum dicatat" })),
-            h("b", { textContent: r ? L("{0} jam", r.hours) : "–" }), r ? delBtn("sleep", r, true) : h("span", { style: "width:44px;flex:none" })); }))));
+  if (hst.s) {
+    const r = hst.r, sd = [...Array(r)].map((_, i) => { const k = dk(r - 1 - i), x = byDate[k]; return { k, v: x ? x.hours : null }; });
+    const rec = sd.map(x => byDate[x.k]).filter(Boolean);
+    const fm = t => { t = ((Math.round(t) % 1440) + 1440) % 1440; return p2(Math.floor(t / 60)) + ":" + p2(t % 60); };
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const bm = rec.map(x => { const t = mn(x.bed); return t < 720 ? t + 1440 : t; }), wm = rec.map(x => mn(x.wake));
+    const hit2 = rec.filter(x => x.hours >= g).length;
+    return h("div", { className: "view" }, backBtn(() => { hst.s = false; draw(true); }),
+      h("div", { className: "card stack" }, h("div", { className: "row between" }, h("span", { className: "label", textContent: "Statistik" }), rangeTg()),
+        hero(rec.length ? L("{0} jam", Math.round(avg(rec.map(x => x.hours)) * 10) / 10) : "–", L("Rata-rata tidur")),
+        ticks(sd, g, { l0: fd(sd[0].k), l1: fd(sd[r - 1].k) }),
+        rows(rec.length ? [[L("Target tercapai"), L("{0} dari {1} malam", hit2, rec.length)], [L("Jam tidur rata-rata"), fm(avg(bm))], [L("Jam bangun rata-rata"), fm(avg(wm))], [L("Tercatat"), L("{0} dari {1} hari", rec.length, r)]] : [[L("Tercatat"), L("{0} dari {1} hari", 0, r)]])),
+      h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }),
+        h("ul", {}, ...[...sd].reverse().map(x => { const r2 = byDate[x.k];
+          return h("li", {}, h("div", { className: "info" }, h("span", { textContent: dstr(x.k, { weekday: "long", day: "numeric", month: "short" }) }), ruler(r2 ? r2.hours / g * 100 : 0), h("small", { textContent: r2 ? L("{0} sampai {1}", r2.bed, r2.wake) : "Belum dicatat" })),
+            h("b", { textContent: r2 ? L("{0} jam", r2.hours) : "–" }), r2 ? delBtn("sleep", r2, true) : h("span", { style: "width:44px;flex:none" })); }))));
   }
   const dBtn = h("button", { type: "button", className: "field dbtn" + (slp.open === "d" ? " on" : ""), "aria-label": L("Tanggal bangun"), "aria-expanded": slp.open === "d" ? "true" : "false", textContent: dstr(slp.d, { day: "numeric", month: "short", year: "numeric" }),
     onclick: () => { if (slp.open !== "d") { const x = D(slp.d); slp.y = x.getFullYear(); slp.m = x.getMonth(); } slp.open = slp.open === "d" ? null : "d"; draw(true); } });
@@ -1399,7 +1434,7 @@ function pSleep() {
       pv,
       h("button", { className: "btn", textContent: "Simpan tidur", onclick: save })),
     h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }),
-      h("ul", {}, h("li", {}, h("button", { className: "tapbtn", onclick: () => { slp.grp = 0; draw(true); } }, h("b", { textContent: "7 hari terakhir" }), h("small", { textContent: logged.length ? L("Rata-rata {0} jam per hari, target tercapai {1} dari 7 hari", Math.round(tot / logged.length * 10) / 10, hit) : "Belum ada catatan tidur." })), h("span", { className: "mute", style: "font-size:22px", textContent: "›" })))));
+      h("ul", {}, statRow(() => { hst.s = true; draw(true); }, logged.length ? L("Rata-rata {0} jam per hari, target tercapai {1} dari 7 hari", Math.round(tot / logged.length * 10) / 10, hit) : "Belum ada catatan tidur."))));
 }
 
 /* Mens */
@@ -1427,9 +1462,27 @@ function mensNotes(m, on) {
   o.push(m.one ? L("Perkiraan memakai siklus standar 28 hari sampai ada dua haid tercatat.") : L("Rata-rata siklus {0} hari, lama haid sekitar {1} hari.", m.avg, m.len));
   return o;
 }
+const mensUi = { hist: false };
 function pMens() {
   if (locked()) return lockCard();
   const m = mensInfo(), set = new Set(data.mensDays.map(d => d.id));
+  if (mensUi.hist) {
+    const f = k => dstr(k, { day: "numeric", month: "short", year: "2-digit" });
+    const trs = m ? m.runs.map((r, i) => h("tr", { style: "cursor:pointer", onclick: () => { const x = D(r.s); cal.y = x.getFullYear(); cal.m = x.getMonth(); mensUi.hist = false; draw(true); } },
+      h("td", { textContent: f(r.s) }), h("td", { textContent: r.e === r.s ? "–" : f(r.e) }), h("td", { textContent: gap(r.s, r.e) + 1 }), h("td", { className: i ? "" : "z", textContent: i ? m.cyc[i - 1] : "–" }))).reverse() : [];
+    const hasC = !!(m && m.cyc.length), sl = hasC ? m.cyc.slice(-12) : [], st0 = hasC ? m.cyc.length - sl.length : 0;
+    return h("div", { className: "view" }, backBtn(() => { mensUi.hist = false; draw(true); }),
+      ...(hasC ? [h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Statistik" }),
+        hero(L("{0} hari", m.avg), L("Rata-rata siklus")),
+        ticks(sl.map(c => ({ v: c })), m.avg, { full: () => true, l0: dstr(m.runs[st0 + 1].s, { month: "short", year: "2-digit" }), l1: dstr(m.runs[m.runs.length - 1].s, { month: "short", year: "2-digit" }) }),
+        rows([[L("Lama haid"), L("{0} hari", m.len)], [L("Siklus terpendek"), L("{0} hari", Math.min(...m.cyc))], [L("Siklus terpanjang"), L("{0} hari", Math.max(...m.cyc))]]))] : []),
+      h("div", { className: "card" },
+        h("div", { className: "row between" }, h("span", { className: "label", textContent: "Riwayat" }), m ? h("span", { className: "mute", style: "font-size:12px", textContent: L("{0} haid tercatat", m.runs.length) }) : h("span")),
+        m ? h("div", { className: "ledwrap" },
+          h("p", { className: "mute", style: "margin:4px 0 6px;font-size:12px", textContent: "Lama dan siklus dalam hari. Ketuk baris untuk melihat di kalender." }),
+          h("table", { className: "ledger" }, h("thead", {}, h("tr", {}, h("th", { textContent: L("Mulai") }), h("th", { textContent: L("Selesai~mens") }), h("th", { textContent: L("Lama") }), h("th", { textContent: L("Siklus") }))), h("tbody", {}, ...trs)))
+          : h("p", { className: "mute", style: "margin:8px 0 0", textContent: "Belum ada catatan haid. Tandai tanggalnya di kalender." })));
+  }
   const first = new Date(cal.y, cal.m, 1), off = (first.getDay() + 6) % 7, dn = new Date(cal.y, cal.m + 1, 0).getDate();
   const nav = n => () => { const d = new Date(cal.y, cal.m + n, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); draw(true); };
   const cells = [...["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(x => h("span", { textContent: x })), ...Array(off).fill(0).map(() => h("i"))];
@@ -1440,7 +1493,9 @@ function pMens() {
   return h("div", { className: "view" },
     h("div", { className: "card stack" }, h("div", { className: "row between" }, h("button", { className: "bk", textContent: "‹", "aria-label": "Bulan sebelumnya", onclick: nav(-1) }), h("b", { className: "serif", style: "font-size:20px", textContent: first.toLocaleDateString(LOC(), { month: "long", year: "numeric" }) }), h("button", { className: "bk", textContent: "›", "aria-label": "Bulan berikutnya", onclick: nav(1) })), h("div", { className: "cal" }, ...cells),
       h("p", { className: "mute", style: "margin:0;font-size:13px", textContent: "Kotak penuh adalah hari haid. Lingkaran putus-putus adalah perkiraan hari mulai. Ketuk tanggal untuk menandai atau membatalkan." })),
-    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Ringkasan" }), ...mensNotes(m, set.has(todayKey)).map((t, i) => h("p", { style: "margin:0", className: i ? "mute" : "", textContent: t }))));
+    h("div", { className: "card stack" }, h("span", { className: "label", textContent: "Ringkasan" }), ...mensNotes(m, set.has(todayKey)).map((t, i) => h("p", { style: "margin:0", className: i ? "mute" : "", textContent: t }))),
+    h("div", { className: "card" }, h("span", { className: "label", textContent: "Riwayat" }),
+      h("ul", {}, statRow(() => { mensUi.hist = true; draw(true); }, m ? (m.cyc.length ? L("Rata-rata siklus") + " " + L("{0} hari", m.avg) + " · " : "") + L("{0} haid tercatat", m.runs.length) : "Belum ada catatan"))));
 }
 
 /* Profil */
@@ -1644,7 +1699,7 @@ function vIbadah() {
 }
 
 /* Ulang Tahun */
-Object.assign(EN, { "Buku tabungan": "Savings book", "Belum ada catatan": "No entries yet", "Belum dicatat": "Not logged", "Rata-rata {0} jam per hari, target tercapai {1} dari 7 hari": "Average {0} hours a day, goal met {1} of 7 days", "Tulis barang yang diinginkan": "Write what you want", "Tulis barang yang perlu dibeli": "Write what to buy", "Tulis tugas": "Write a task", "Belum ada tugas": "No tasks yet", "Kalender": "Calendar", "Semua": "All", "Semua postingan": "All posts", "Belum ada postingan.": "No posts yet.", "Tampilkan lebih banyak": "Show more", "Lihat catatan tidur": "View sleep log", "Ulang Tahun": "Birthdays", "Besok": "Tomorrow", "{0} hari lagi": "in {0} days", "menjadi {0} tahun": "turning {0}", "Buka Ulang Tahun": "Open Birthdays", "Ulang tahunmu": "Your birthday", "Tambah ulang tahun": "Add a birthday", "Nama orang tersayang": "Name of someone dear", "Tahun (opsional)": "Year (optional)", "Tanggalnya belum valid.": "That date is not valid.", "Tahunnya belum valid.": "That year is not valid.", "{0} tanggal tersimpan": "{0} saved", "Belum ada tanggal. Tambahkan ulang tahun orang tersayang di atas.": "Nothing yet. Add a loved one's birthday above.", "Isi tanggal lahir di Profil supaya ulang tahunmu ikut tercatat.": "Add your date of birth in Profile so your birthday shows up here.", "Hari ini hari spesialmu": "Today is your special day", "Selamat ulang tahun{0}!": "Happy birthday{0}!", "Hari ini kamu genap {0} tahun. Semoga harimu menyenangkan.": "You turn {0} today. Have a wonderful day.", "Tanggal ulang tahun ini akan dihapus permanen dan tidak bisa dikembalikan lagi.": "This birthday will be permanently deleted and can't be restored.", "Nama": "Name", "Kamu": "You", "Ulang tahun berikutnya": "Next birthday", "hari lagi": "days to go", "+ Tambah ulang tahun": "+ Add a birthday", "Belum ada tanggal. Tambahkan ulang tahun orang tersayang di bawah.": "Nothing yet. Add a loved one's birthday below.", "Ulang tahunmu": "Your birthday", "{0}, ada ulang tahun": "{0}, has a birthday", "Tidak ada ulang tahun di tanggal ini.": "No birthdays on this date.", "+ Tambah di tanggal ini": "+ Add on this date", "Tahun lahir (opsional)": "Birth year (optional)", "Ketuk tanggal di kalender untuk menambah ulang tahun.": "Tap a date on the calendar to add a birthday.", "Tidak ada ulang tahun bulan ini.": "No birthdays this month.", "Ulang tahunmu · ubah tanggalnya di Profil.": "Your birthday · change the date in Profile." });
+Object.assign(EN, { "Riwayat dan statistik": "History and statistics", "Statistik": "Statistics", "Grafik dan rata-rata": "Charts and averages", "Grafik": "Chart", "7 hari": "7 days", "30 hari": "30 days", "Rata-rata per hari": "Average per day", "Target tercapai": "Goal met", "{0} dari {1} hari": "{0} of {1} days", "{0} dari {1} malam": "{0} of {1} nights", "Beruntun": "Streak", "{0} hari": "{0} days", "Terbanyak": "Most", "Rata-rata tidur": "Average sleep", "Jam tidur rata-rata": "Average bedtime", "Jam bangun rata-rata": "Average wake-up", "Tercatat": "Logged", "Terpanjang": "Longest", "Rata-rata siklus": "Average cycle", "Lama haid": "Period length", "Siklus terpendek": "Shortest cycle", "Siklus terpanjang": "Longest cycle", "Panjang siklus (hari)": "Cycle length (days)", "Buku mens": "Period book", "{0} haid tercatat": "{0} periods logged", "Mulai": "Start", "Selesai~mens": "End", "Lama": "Length", "Siklus": "Cycle", "Lama dan siklus dalam hari. Ketuk baris untuk melihat di kalender.": "Length and cycle in days. Tap a row to see it on the calendar.", "Belum ada catatan haid. Tandai tanggalnya di kalender.": "No periods logged yet. Mark the dates on the calendar.", "Buku tabungan": "Savings book", "Belum ada catatan": "No entries yet", "Belum dicatat": "Not logged", "Rata-rata {0} jam per hari, target tercapai {1} dari 7 hari": "Average {0} hours a day, goal met {1} of 7 days", "Tulis barang yang diinginkan": "Write what you want", "Tulis barang yang perlu dibeli": "Write what to buy", "Tulis tugas": "Write a task", "Belum ada tugas": "No tasks yet", "Kalender": "Calendar", "Semua": "All", "Semua postingan": "All posts", "Belum ada postingan.": "No posts yet.", "Tampilkan lebih banyak": "Show more", "Lihat catatan tidur": "View sleep log", "Ulang Tahun": "Birthdays", "Besok": "Tomorrow", "{0} hari lagi": "in {0} days", "menjadi {0} tahun": "turning {0}", "Buka Ulang Tahun": "Open Birthdays", "Ulang tahunmu": "Your birthday", "Tambah ulang tahun": "Add a birthday", "Nama orang tersayang": "Name of someone dear", "Tahun (opsional)": "Year (optional)", "Tanggalnya belum valid.": "That date is not valid.", "Tahunnya belum valid.": "That year is not valid.", "{0} tanggal tersimpan": "{0} saved", "Belum ada tanggal. Tambahkan ulang tahun orang tersayang di atas.": "Nothing yet. Add a loved one's birthday above.", "Isi tanggal lahir di Profil supaya ulang tahunmu ikut tercatat.": "Add your date of birth in Profile so your birthday shows up here.", "Hari ini hari spesialmu": "Today is your special day", "Selamat ulang tahun{0}!": "Happy birthday{0}!", "Hari ini kamu genap {0} tahun. Semoga harimu menyenangkan.": "You turn {0} today. Have a wonderful day.", "Tanggal ulang tahun ini akan dihapus permanen dan tidak bisa dikembalikan lagi.": "This birthday will be permanently deleted and can't be restored.", "Nama": "Name", "Kamu": "You", "Ulang tahun berikutnya": "Next birthday", "hari lagi": "days to go", "+ Tambah ulang tahun": "+ Add a birthday", "Belum ada tanggal. Tambahkan ulang tahun orang tersayang di bawah.": "Nothing yet. Add a loved one's birthday below.", "Ulang tahunmu": "Your birthday", "{0}, ada ulang tahun": "{0}, has a birthday", "Tidak ada ulang tahun di tanggal ini.": "No birthdays on this date.", "+ Tambah di tanggal ini": "+ Add on this date", "Tahun lahir (opsional)": "Birth year (optional)", "Ketuk tanggal di kalender untuk menambah ulang tahun.": "Tap a date on the calendar to add a birthday.", "Tidak ada ulang tahun bulan ini.": "No birthdays this month.", "Ulang tahunmu · ubah tanggalnya di Profil.": "Your birthday · change the date in Profile." });
 const isLeap = y => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
 const bdNext = md => {
   const [m, d] = md.split("-").map(Number), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1738,7 +1793,7 @@ function frame(root) {
   root.replaceChildren(h("div", { className: "fx" }, ...kids.slice(0, n)), h("div", { className: "sc" }, ...kids.slice(n, e)), ...kids.slice(e));
   return root;
 }
-const skey = () => [cur, seg.catatan, seg.uang, seg.sehat, seg.ibadah, noteOpen, ib.g, ib.s, ib.i, profEdit, waterGrp, editGoal, dv.all, sav.hist, slp.grp].join("|");
+const skey = () => [cur, seg.catatan, seg.uang, seg.sehat, seg.ibadah, noteOpen, ib.g, ib.s, ib.i, profEdit, waterGrp, editGoal, dv.all, sav.hist, slp.grp, mensUi.hist, hst.w, hst.s].join("|");
 let lastSK = "";
 function draw(force) {
   if (!uid) return;
@@ -1752,7 +1807,7 @@ function draw(force) {
   m.replaceChildren(root); lastSK = k;
   const sc = root.querySelector(":scope>.sc"); if (sc && st) sc.scrollTop = st;
 }
-function go(v) { const mm = $("#main"); mm.classList.remove("enter"); void mm.offsetWidth; mm.classList.add("enter"); clearTimeout(go.t); go.t = setTimeout(() => mm.classList.remove("enter"), 700); cur = v; ib.g = ib.s = ib.i = null; ibDone = false; profEdit = false; dr = null; noteOpen = null; sav.hist = false; slp.grp = null; editGoal = null; waterGrp = null; slp.open = null; sav.open = false; draw(true); window.scrollTo(0, 0); }
+function go(v) { const mm = $("#main"); mm.classList.remove("enter"); void mm.offsetWidth; mm.classList.add("enter"); clearTimeout(go.t); go.t = setTimeout(() => mm.classList.remove("enter"), 700); cur = v; ib.g = ib.s = ib.i = null; ibDone = false; profEdit = false; dr = null; noteOpen = null; sav.hist = false; slp.grp = null; mensUi.hist = false; hst.w = hst.s = false; editGoal = null; waterGrp = null; slp.open = null; sav.open = false; draw(true); window.scrollTo(0, 0); }
 const menuBtn = $("#menuBtn");
 const setMenu = o => { document.body.classList.toggle("menu", o); menuBtn.setAttribute("aria-expanded", o ? "true" : "false"); };
 menuBtn.onclick = () => setMenu(!document.body.classList.contains("menu"));
@@ -1795,13 +1850,16 @@ function enterApp() {
   const b = document.body; b.classList.remove("launch"); void b.offsetWidth; b.classList.add("launch");
   clearTimeout(launchT); launchT = setTimeout(() => b.classList.remove("launch"), 1000);
 }
+let curSess = null, rq = 0;
+const fontP = Promise.all(["500 16px 'DM Sans'", "600 16px 'DM Sans'", "600 44px Fraunces", "500 20px Fraunces"].map(f => (document.fonts && document.fonts.load ? document.fonts.load(f) : Promise.resolve()).catch(() => {})));
 onAuthStateChanged(auth, user => {
   unsubs.forEach(u => u()); unsubs = [];
   clearTimeout(enterT);
+  const sess = curSess = { ready: false, need: new Set([...COLS, "media", "profile"]), leaving: false, t0: performance.now(), to: 0 };
   if (user) {
     const a = $("#auth");
-    if (!a.classList.contains("hide") && !matchMedia("(prefers-reduced-motion:reduce)").matches) { a.classList.add("leave"); enterT = setTimeout(enterApp, 280); }
-    else enterApp();
+    sess.leaving = !a.classList.contains("hide") && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if (sess.leaving) a.classList.add("leave");
   } else {
     $("#auth").classList.remove("hide", "leave"); $("#app").classList.add("hide"); document.body.classList.remove("launch");
   }
@@ -1813,14 +1871,23 @@ onAuthStateChanged(auth, user => {
     return;
   }
   uid = user.uid; cur = "beranda";
+  /* Tampilan pertama baru digambar setelah semua data awal masuk, supaya tidak ada isi kosong yang berubah-ubah */
+  const start = () => {
+    if (sess.ready || sess !== curSess) return;
+    sess.ready = true; clearTimeout(sess.to);
+    const wait = sess.leaving ? Math.max(0, 280 - (performance.now() - sess.t0)) : 0;
+    enterT = setTimeout(() => { if (sess !== curSess) return; enterApp(); draw(true); }, wait);
+  };
+  const got = k => { if (sess.ready) return; sess.need.delete(k); if (!sess.need.size) Promise.race([fontP, new Promise(r => setTimeout(r, 800))]).then(start); };
+  const redraw = () => { if (!sess.ready || rq) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); };
+  sess.to = setTimeout(start, 3000);
   COLS.forEach(k => unsubs.push(onSnapshot(col(k), s => {
     data[k] = s.docs.map(d => ({ id: d.id, ...d.data() }));
     if (k === "tasks") data.tasks.sort((a, b) => ts(a) - ts(b));
-    draw();
-  }, () => { $("#main").textContent = L("Data belum bisa dimuat. Periksa koneksi dan aturan database."); })));
-  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "media"), s => { media = { ...MEDIA0, ...(s.data() || {}) }; draw(); }));
-  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "profile"), s => { profile = { name: "", target: 0, water: 8, sleep: 8, pin: "", ...(s.data() || {}) }; draw(); }));
-  draw(true);
+    got(k); redraw();
+  }, () => { got(k); $("#main").textContent = L("Data belum bisa dimuat. Periksa koneksi dan aturan database."); })));
+  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "media"), s => { media = { ...MEDIA0, ...(s.data() || {}) }; got("media"); redraw(); }, () => got("media")));
+  unsubs.push(onSnapshot(doc(db, "users", uid, "meta", "profile"), s => { profile = { name: "", target: 0, water: 8, sleep: 8, pin: "", ...(s.data() || {}) }; got("profile"); redraw(); }, () => got("profile")));
 });
 applyLang();
 </script>
